@@ -1,0 +1,483 @@
+# What can be decided for voices. Layout: cds/docs/LAYOUT.md.
+contract = 1
+category = "voice"
+shape = "fields"
+about = "How a voice sounds and speaks. Which words it says is tone (cdst); non-voice sound, music and room space are zound (cdsz)."
+
+[[group]]
+id = "essence"
+about = "What makes this voice recognisable at once. Filling only these three fields gives a usable, mixable entry."
+
+[[group]]
+id = "identity"
+about = "Who is speaking: intrinsic speaker traits (CapSpeech I1-I5) plus glottal phonation and natural languages."
+
+[[group]]
+id = "delivery"
+about = "How the voice moves in time, pitch span, contour, articulation, vocal effort, and breath."
+
+[[group]]
+id = "expression"
+about = "Spoken stance and emotional colouring."
+
+# --- Group 1: essence ---
+
+[[field]]
+id = "character"
+group = "essence"
+about = "The few vocal adjectives that fit this voice best, strongest first (for example: calm, chesty, dry)."
+type = "list"
+identity = true
+check = "model"
+source = ["qwen3-tts", "libritts-p", "elevenlabs-vd"]
+
+[[field]]
+id = "signature"
+group = "essence"
+about = "The one vocal deviation or habit by which a listener would recognise this voice among a hundred (for example: warm chest timbre with unhurried downward endings)."
+type = "text"
+identity = true
+check = "person"
+source = ["caricature-identity", "twin-similarity"]
+
+[[field]]
+id = "never"
+group = "essence"
+about = "What this voice must never sound like or do (for example: never uptalk, never hard-sell hype)."
+type = "list"
+identity = true
+check = "model"
+
+# --- Group 2: identity ---
+
+[[field]]
+id = "languages"
+group = "identity"
+about = "Languages the voice speaks naturally, primary first, as BCP 47 tags (e.g. en-GB, de-DE)."
+type = "list"
+identity = true
+check = "model"
+source = ["ssml", "bcp47", "kokoro"]
+
+[[field]]
+id = "accent"
+group = "identity"
+about = "Regional dialect or accent colouring where a language tag alone is too coarse (CapSpeech I5; e.g. Received Pronunciation, Midland American)."
+type = "text"
+identity = true
+check = "person"
+source = ["ssml", "caricature-identity", "capspeech", "elevenlabs-vd", "gemini-vd"]
+
+[[field]]
+id = "gender"
+group = "identity"
+about = "Perceived vocal gender (SSML 1.1; CapSpeech I2)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["ssml", "qwen3-tts", "capspeech", "elevenlabs-vd"]
+values = [
+  { id = "female", about = "perceived as a female voice" },
+  { id = "male", about = "perceived as a male voice" },
+  { id = "neutral", about = "androgynous or gender-neutral voice" },
+]
+
+[[field]]
+id = "age"
+group = "identity"
+about = "Perceived vocal age in years (SSML 1.1; CapSpeech I1; maturity and life stage of the voice, not a birth age)."
+type = "number"
+unit = "years"
+min = 0
+max = 120
+identity = true
+check = "model"
+source = ["ssml", "azure-ssml", "qwen3-tts", "capspeech", "elevenlabs-vd", "gemini-vd"]
+
+[[field]]
+id = "pitch"
+group = "identity"
+about = "Habitual baseline pitch (CapSpeech I4; median fundamental frequency F0; anchors acoustic voice similarity; roughly 85-155 Hz male, 165-240 Hz female)."
+type = "number"
+unit = "Hz"
+min = 50
+max = 500
+identity = true
+check = "code"
+source = ["ssml", "praat-voice", "prosody", "caricature-identity", "capspeech", "dataspeech"]
+
+[[field]]
+id = "timbre"
+group = "identity"
+about = "Spectral tone colour and vocal-tract resonance (CapSpeech I3; higher formant dispersion driving speaker identity; combine weight dark-light with supralaryngeal colour such as nasal)."
+type = "choices"
+open = true
+identity = true
+check = "person"
+source = ["caricature-identity", "timbre", "polly-ssml", "prosody", "capspeech", "elevenlabs-vd", "gemini-vd"]
+values = [
+  { id = "dark", about = "deep chest body with damped upper frequencies" },
+  { id = "warm", about = "rounded mid-low body with gentle highs" },
+  { id = "balanced", about = "even spectral weight between body and presence" },
+  { id = "bright", about = "forward mask or head focus with crisp upper harmonics" },
+  { id = "light", about = "slender weight with minimal chest body" },
+  { id = "nasal", about = "prominent nasal cavity resonance or twang" },
+  { id = "hollow", about = "damped, cavernous, or muffled pharyngeal resonance" },
+]
+
+[[field]]
+id = "phonation"
+group = "identity"
+about = "Glottal vocal-fold vibration quality: Ladefoged phonation continuum (modal/clean, breathy, creaky, slack, stiff/tense), perceptual/ElevenLabs raspy, and Polly soft phonation."
+type = "choices"
+open = true
+identity = true
+check = "person"
+source = ["phonation", "praat-voice", "polly-ssml", "twin-similarity", "elevenlabs-vd"]
+values = [
+  { id = "clean", about = "modal phonation: regular, clear vibration without airiness or grit" },
+  { id = "breathy", about = "audible air mixed into the tone" },
+  { id = "creaky", about = "vocal fry; low crackling pulse, often at phrase ends" },
+  { id = "raspy", about = "rough, gravelly, or slightly harsh grain" },
+  { id = "slack", about = "loose vocal-fold vibration with gentle, reduced closure" },
+  { id = "tense", about = "stiff, pressed vocal-fold adduction (Ladefoged stiff)" },
+]
+
+# --- Group 3: delivery ---
+
+[[field]]
+id = "pace"
+group = "delivery"
+about = "Articulation rate in words per minute, pauses not counted (SSML rate, CapSpeech E1 speaking rate; articulation rate excludes silences while speaking rate includes them)."
+type = "number"
+unit = "words per minute"
+min = 60
+max = 300
+identity = false
+check = "code"
+source = ["ssml", "speech-tempo", "capspeech", "dataspeech", "openai-tts", "elevenlabs-sdk"]
+
+[[field]]
+id = "pauses"
+group = "delivery"
+about = "Frequency and length of silences at phrase and sentence boundaries (prosodic breaks; distinct from articulation pace)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["ssml", "tobi", "speech-tempo", "gemini-tts"]
+values = [
+  { id = "tight", about = "minimal breaks; clauses run on with brief gaps" },
+  { id = "natural", about = "ordinary conversational breaks at phrase and sentence boundaries" },
+  { id = "measured", about = "unhurried, regular pauses between phrases" },
+  { id = "long", about = "extended, deliberate silences between phrases" },
+]
+
+[[field]]
+id = "pitch-range"
+group = "delivery"
+about = "Width of pitch variation across normal speech (CapSpeech E3 expressiveness of tone, DataSpeech monotony/expressivity; operational semitone bands over the 10th-90th percentile F0 span)."
+type = "choice"
+open = false
+identity = false
+check = "code"
+source = ["ssml", "prosody", "f0-span", "capspeech", "dataspeech"]
+values = [
+  { id = "monotone", about = "under 2 semitones (10th-90th percentile F0 span)" },
+  { id = "narrow", about = "2 to 4 semitones (restrained movement)" },
+  { id = "moderate", about = "4 to 7 semitones (everyday conversational span)" },
+  { id = "wide", about = "over 7 semitones (broad, lively sweeps)" },
+]
+
+[[field]]
+id = "intonation"
+group = "delivery"
+about = "Habitual melody and phrase-ending pitch contour (inflection and boundary tone tendency)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["intonation", "tobi", "ssml"]
+values = [
+  { id = "even", about = "level phrase endings without strong rises or drops" },
+  { id = "grounded", about = "decisive downward falls at statement ends; avoids uptalk" },
+  { id = "conversational", about = "varied rise and fall shaped by questions and emphasis" },
+  { id = "lifted", about = "upward or suspended phrase endings; open or inquisitive" },
+  { id = "melodic", about = "pronounced musical rise-and-fall within phrases" },
+]
+
+[[field]]
+id = "articulation"
+group = "delivery"
+about = "Precision of consonants and vowels, from full citation forms to connected-speech reduction and elision."
+type = "choice"
+open = true
+identity = false
+check = "person"
+source = ["elision", "connected-speech"]
+values = [
+  { id = "crisp", about = "full citation-like consonants and vowels with minimal reduction" },
+  { id = "natural", about = "clear speech with ordinary connected-speech elisions" },
+  { id = "relaxed", about = "casual lenition, softened consonants, and blended endings" },
+  { id = "slurred", about = "heavy reduction with noticeably blurred or dropped syllables" },
+]
+
+[[field]]
+id = "effort"
+group = "delivery"
+about = "Vocal effort and drive, from whispered to full-throated (CapSpeech E4 perceived volume; distinct from recording space in cdsz and LUFS loudness metering)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["azure-ssml", "polly-ssml", "capspeech", "elevenlabs-vd"]
+values = [
+  { id = "whisper", about = "unvoiced or near-whispered airflow" },
+  { id = "soft", about = "gentle, low-effort voiced speech" },
+  { id = "conversational", about = "ordinary relaxed speaking effort" },
+  { id = "projected", about = "firm, resonant vocal drive without strain" },
+  { id = "declamatory", about = "full-throated, forceful, or shouting effort" },
+]
+
+[[field]]
+id = "breath"
+group = "delivery"
+about = "How much intake breath is heard between phrases and sentences."
+type = "choice"
+open = true
+identity = false
+check = "person"
+source = ["polly-ssml", "azure-ssml", "gemini-tts"]
+values = [
+  { id = "none", about = "clean pauses; no breath heard" },
+  { id = "subtle", about = "light natural breaths before long phrases" },
+  { id = "audible", about = "clear breath heard between sentences" },
+  { id = "heavy", about = "pronounced or laboured breaths and sighs" },
+]
+
+# --- Group 4: expression ---
+
+[[field]]
+id = "delivery-mode"
+group = "expression"
+about = "Spoken stance toward the listener (broad delivery mode; what words are chosen is tone, cdst)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["azure-ssml", "polly-ssml"]
+values = [
+  { id = "narration", about = "steady storyteller or media explainer" },
+  { id = "conversational", about = "casual one-to-one peer delivery" },
+  { id = "presentation", about = "poised host or stage speaker" },
+  { id = "broadcast", about = "crisp, objective news or announcement delivery" },
+  { id = "character", about = "role-played or dramatic performance" },
+]
+
+[[field]]
+id = "mood"
+group = "expression"
+about = "Habitual emotional colouring of the delivery (CapSpeech E2 emotion; affective baseline)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["emotionml", "emotion-voc", "azure-ssml", "qwen3-tts", "capspeech", "elevenlabs-vd"]
+values = [
+  { id = "neutral", about = "even, matter-of-fact, uncoloured" },
+  { id = "calm", about = "unhurried, steady, reassuring" },
+  { id = "warm", about = "friendly, open, lightly smiling" },
+  { id = "serious", about = "earnest, weighty, focused" },
+  { id = "cheerful", about = "bright, upbeat, buoyant energy" },
+  { id = "playful", about = "amused, teasing, or comedic lightness" },
+  { id = "excited", about = "animated, eager, high arousal" },
+  { id = "empathetic", about = "gentle, attentive, comforting" },
+  { id = "urgent", about = "heightened alertness, pressing" },
+  { id = "anxious", about = "tense, worried, or hesitant unease" },
+  { id = "angry", about = "sharp, irritated, or forceful displeasure" },
+  { id = "sad", about = "sorrowful, downcast, or grieving" },
+  { id = "sombre", about = "subdued, low-spirited, solemn" },
+]
+
+# --- Sources ---
+
+[[source]]
+id = "ssml"
+title = "Speech Synthesis Markup Language (SSML) Version 1.1"
+url = "https://www.w3.org/TR/speech-synthesis11/"
+about = "voice attributes (gender, age, languages with optional :accent) and prosody/break elements (pitch, range, rate, breaks)"
+
+[[source]]
+id = "bcp47"
+title = "Tags for Identifying Languages (BCP 47 / RFC 5646)"
+url = "https://www.rfc-editor.org/rfc/rfc5646.txt"
+about = "language, script, region, and variant subtags"
+
+[[source]]
+id = "emotionml"
+title = "Emotion Markup Language (EmotionML) 1.0"
+url = "https://www.w3.org/TR/emotionml/"
+about = "representation of emotion categories, dimensions, appraisals, and action tendencies"
+
+[[source]]
+id = "emotion-voc"
+title = "Vocabularies for EmotionML"
+url = "https://www.w3.org/TR/emotion-voc/"
+about = "Ekman big6 and everyday emotion category vocabularies"
+
+[[source]]
+id = "pls"
+title = "Pronunciation Lexicon Specification (PLS) Version 1.0"
+url = "https://www.w3.org/TR/pronunciation-lexicon/"
+about = "word-level phonetic overrides left out of voice design (handled per script or generator)"
+
+[[source]]
+id = "capspeech"
+title = "CapSpeech: Enabling Downstream Applications in Style-Captioned Text-to-Speech (2025)"
+url = "https://arxiv.org/html/2506.02863v1"
+about = "unified voice taxonomy: intrinsic traits I1-I5 (age, gender, timbre, pitch, accent) and expressive traits E1-E4 (speaking rate, emotion, expressiveness of tone, volume)"
+
+[[source]]
+id = "dataspeech"
+title = "Data-Speech / Parler-TTS annotation schema (Hugging Face, MIT)"
+url = "https://raw.githubusercontent.com/huggingface/dataspeech/main/examples/tags_to_annotations/v02_text_bins.json"
+about = "binned pitch, utterance monotony/expressivity, and speaking rate separate from SNR and reverberation"
+
+[[source]]
+id = "libritts-p"
+title = "LibriTTS-P: A Corpus with Speaking Style and Speaker Identity Prompts (Interspeech 2024)"
+url = "https://arxiv.org/html/2406.07969v1"
+about = "human speaker perception/impression prompts separate from utterance-level style prompts"
+
+[[source]]
+id = "caricature-identity"
+title = "Vocal caricatures reveal signatures of speaker identity (López et al., 2013)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847701/"
+about = "memory-based caricatures preserve speaker identity via vocal-tract formant dispersion disp(F5-F4) and F5, while replicas track f0 and jitter for similarity"
+
+[[source]]
+id = "twin-similarity"
+title = "Euclidean Distances as measures of speaker similarity including identical twin pairs (San Segundo, Tsanas & Gómez-Vilda, 2017)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5698260/"
+about = "source-filter acoustics on sustained pause fillers ([e:]) and simplified VPA voice quality separating identical twins"
+
+[[source]]
+id = "voice-morphing"
+title = "Interactive tools for making temporally variable, multiple-attributes, and multiple-instances morphing accessible (Kawahara & Morise, 2024)"
+url = "https://arxiv.org/html/2404.13418v1"
+about = "separating and interpolating F0, spectral envelope, aperiodicity, and temporal alignment when mixing voices"
+
+[[source]]
+id = "f0-span"
+title = "Automated analysis of expressive prosody in Dutch patients with behavioral variant frontotemporal dementia and primary progressive aphasia"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13239389/"
+about = "10th-90th percentile F0 span converted to semitones on a logarithmic scale"
+
+[[source]]
+id = "praat-voice"
+title = "Praat Manual: Voice analysis"
+url = "https://www.fon.hum.uva.nl/praat/manual/Voice.html"
+about = "acoustic pitch bounds (75-600 Hz standard, 50-200 Hz pathological male), voice breaks, and harmonicity"
+
+[[source]]
+id = "phonation"
+title = "Phonation (Voice quality) — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Voice_quality"
+about = "Ladefoged glottal phonation continuum (modal, breathy, creaky, whisper, slack, stiff) and vocal registers"
+
+[[source]]
+id = "elision"
+title = "Elision — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Elision"
+about = "citation form versus casual/allegro connected-speech reduction, lenition, and elision"
+
+[[source]]
+id = "connected-speech"
+title = "Connected speech — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Connected_speech"
+about = "contextual sound changes (assimilation, coarticulation, lenition, elision) in continuous speech"
+
+[[source]]
+id = "prosody"
+title = "Prosody (linguistics) — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Prosody_(linguistics)"
+about = "auditory and acoustic prosodic variables (pitch, duration, loudness, timbre) and speaker habits vs linguistic contrast"
+
+[[source]]
+id = "speech-tempo"
+title = "Speech tempo — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Speech_tempo"
+about = "articulation rate (pauses excluded) vs speaking rate (pauses included)"
+
+[[source]]
+id = "tobi"
+title = "ToBI — Wikipedia"
+url = "https://en.wikipedia.org/wiki/ToBI"
+about = "prosodic phrasing (break indices 0-4) and tonal events (pitch accents, phrase accents, boundary tones)"
+
+[[source]]
+id = "intonation"
+title = "Intonation (linguistics) — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Intonation_(linguistics)"
+about = "pitch contours, ToBI boundary tones, and continuation vs finality patterns"
+
+[[source]]
+id = "timbre"
+title = "Timbre — Wikipedia"
+url = "https://en.wikipedia.org/wiki/Timbre"
+about = "spectral envelope (tone colour/brightness) vs tonal and noisy character"
+
+[[source]]
+id = "elevenlabs-vd"
+title = "ElevenLabs Voice Design prompting guide"
+url = "https://elevenlabs.io/docs/eleven-creative/voices/voice-design.md"
+about = "voice design attributes (age, accent, gender, tone/timbre/pitch, pacing, emotion, character) and pitfalls"
+
+[[source]]
+id = "gemini-tts"
+title = "Gemini TTS prompting guide"
+url = "https://docs.cloud.google.com/gemini/platform/models/text-to-speech/prompting-guide.md"
+about = "turn-level delivery style, pacing, and inline breath/pause tags"
+
+[[source]]
+id = "gemini-vd"
+title = "Gemini TTS Voice design"
+url = "https://docs.cloud.google.com/gemini/platform/models/text-to-speech/voice-design.md.txt"
+about = "persistent voice creation across age, vocal timbre, accent, and baseline delivery"
+
+[[source]]
+id = "azure-ssml"
+title = "Voice and sound with SSML (Azure Speech service)"
+url = "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup-voice"
+about = "speaking styles, age/gender roles, prosody contour/range, and paralinguistic cues"
+
+[[source]]
+id = "polly-ssml"
+title = "Supported SSML tags (Amazon Polly)"
+url = "https://docs.aws.amazon.com/polly/latest/dg/supportedtags.html"
+about = "vocal-tract-length timbre, soft phonation, whispered effect, auto-breaths, and news domain"
+
+[[source]]
+id = "elevenlabs-sdk"
+title = "ElevenLabs Python SDK: VoiceSettings"
+url = "https://raw.githubusercontent.com/elevenlabs/elevenlabs-python/main/src/elevenlabs/types/voice_settings.py"
+about = "speed control alongside stability/style trade-offs"
+
+[[source]]
+id = "qwen3-tts"
+title = "Qwen3-TTS"
+url = "https://raw.githubusercontent.com/QwenLM/Qwen3-TTS/main/README.md"
+about = "natural-language instruct prompts for vocal tone, emotion, and timbre; preset voices spanning gender, age, language, and dialect"
+
+[[source]]
+id = "openai-tts"
+title = "OpenAI Python SDK: SpeechCreateParams"
+url = "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/types/audio/speech_create_params.py"
+about = "speed multiplier and natural-language voice instructions"
+
+[[source]]
+id = "kokoro"
+title = "Kokoro TTS"
+url = "https://raw.githubusercontent.com/hexgrad/kokoro/main/README.md"
+about = "language/accent pipeline codes, preset voices, and speed"
