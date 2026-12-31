@@ -10,7 +10,7 @@ Two voices can match in `timbre`, `pitch`, `age`, `gender`, and `pace` and still
 - **Humour, wit, and comedic timing** belong to `cdsh`.
 - **Non-voice sound, music, room space, and distance** belong to zound (`cdsz`).
 - **Faces of virtual actors** belong to `cdsf`.
-- **Engines, model IDs, speaker presets, codecs, and loudness mastering (LUFS)** belong to generators and technical quality checks.
+- **Engines, model IDs, speaker presets, codecs, and loudness mastering (LUFS)** belong to generators (`cgs*`) and technical quality checks (`cgsq`).
 
 ## 2. Where to start: essence and the first five
 
@@ -27,7 +27,7 @@ Measure `pitch` (median F0 in Hz) from an audio example rather than guessing a n
 ## 3. How to describe one well
 
 - **Fields** hold measurable numbers (`pitch`, `pace`, `age`) and repeatable choices (`timbre`, `pauses`, `delivery-mode`).
-- **Describe positive physical traits and keep descriptions dry:** Name concrete vocal qualities (`warm`, `breathy`, `measured`) so an entry states what the voice *is*; put prohibitions in `never` for review and quality checks rather than writing negative meta-instructions (`"do not drift"`), which reference-anchored generators warn against. Keep room acoustics and recording-FX words (`reverb`, `phone`, `tape`) out of `cdsv` — those belong to `cdsz` and technical quality checks.
+- **Describe positive physical traits and keep descriptions dry:** Name concrete vocal qualities (`warm`, `breathy`, `measured`) so an entry states what the voice *is*; put prohibitions in `never` for review and quality checks rather than writing negative meta-instructions (`"do not drift"`), which reference-anchored generators warn against. Keep room acoustics and recording-FX words (`reverb`, `phone`, `tape`) out of `cdsv` — those belong to `cdsz`/`cgsq`.
 - **Specify distinguishing identity; keep turn-level overrides minimal:** For persistent character voices, fill `essence` and every `identity = true` trait that sets the speaker apart, while leaving neutral defaults unset so sublevels and shared entries compose cleanly; keep situational overrides (`delivery`, `expression`) minimal so the voice stays stable across turns.
 - **Keep identity separate from turn-level delivery:** Intrinsic speaker traits (`identity = true`) anchor who is speaking across every utterance; situational delivery (`identity = false`) adapts to the scene.
 - **`words.md`** holds what fields cannot: subtle rhythmic habits (e.g. "slows slightly before numbers, never chuckles"), pronunciation quirks, and negative boundaries.
@@ -111,5 +111,5 @@ note = "Listen to the unhurried gap before new terms and decisive downward endin
   1. Begins with `essence` (`character`, `signature`, `never`) per `cds` layout.
   2. Keeps `pace` (in WPM) as the `cds` house term instead of SSML `rate` or phonemes/sec, and separates `pauses` from articulation `pace`.
   3. Splits CapSpeech `I3` into `timbre` (spectral weight and supralaryngeal traits such as `nasal`, typed as `choices` like `cdsz.timbre`) and `phonation` (vocal-fold vibration mode, avoiding `cdsi.texture`).
-  4. Expands `mood` beyond EmotionML's `everyday-categories` using TTS delivery styles (`azure-ssml`, `qwen3-tts`, `elevenlabs-vd`), uses `effort` instead of `volume`/`loudness` (owned by `cdsz` and technical quality checks) or `projection` (owned by `cdsi`), and uses `delivery-mode` instead of `role`/`style`/`register` (reserved by `cds` or owned by `cdsk`, `cdso`, `cdsz`).
-  5. Omits word-level pronunciation (W3C PLS — script/generator), SNR/reverberation/audio quality (DataSpeech `snr`/`reverberation`, ElevenLabs `Audio Quality` — `cdsz` and technical quality checks), and model-specific tags/parameters (model profiles).
+  4. Expands `mood` beyond EmotionML's `everyday-categories` using TTS delivery styles (`azure-ssml`, `qwen3-tts`, `elevenlabs-vd`), uses `effort` instead of `volume`/`loudness` (owned by `cdsz`/`cgsq`) or `projection` (owned by `cdsi`), and uses `delivery-mode` instead of `role`/`style`/`register` (reserved by `cds` or owned by `cdsk`, `cdso`, `cdsz`).
+  5. Omits word-level pronunciation (W3C PLS — script/generator), SNR/reverberation/audio quality (DataSpeech `snr`/`reverberation`, ElevenLabs `Audio Quality` — `cdsz`/`cgsq`), and model-specific tags/parameters (`cai`).

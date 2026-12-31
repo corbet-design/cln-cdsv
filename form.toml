@@ -226,7 +226,7 @@ values = [
 [[field]]
 id = "effort"
 group = "delivery"
-about = "Vocal effort and drive, from whispered to full-throated (CapSpeech E4 perceived volume; distinct from recording space in cdsz and LUFS loudness metering)."
+about = "Vocal effort and drive, from whispered to full-throated (CapSpeech E4 perceived volume; distinct from recording space in cdsz and LUFS loudness in `cgsq`)."
 type = "choice"
 open = true
 identity = false
